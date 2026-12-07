@@ -1,3 +1,4 @@
+using FeeLedger.Api.Modules.Catalog;
 using FeeLedger.Api.Modules.Organization;
 using FeeLedger.Api.Shared.Data;
 using FeeLedger.Api.Shared.Errors;
@@ -10,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
 
 // Without this, unreadable JSON gets an empty 400 outside Development and the handler below never sees it.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+builder.Services.AddCatalog();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -32,5 +34,6 @@ app.UseStatusCodePages();
 app.UseCors();
 app.MapOpenApi();
 app.MapOrganization();
+app.MapCatalog();
 
 app.Run();

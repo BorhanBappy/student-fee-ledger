@@ -24,6 +24,59 @@ namespace FeeLedger.Api.Shared.Data.Migrations
             modelBuilder.HasSequence("branch_code_seq")
                 .HasMax(999L);
 
+            modelBuilder.Entity("FeeLedger.Api.Modules.Catalog.Domain.Course", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("Fee")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fee");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("ProgramId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("program_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgramId");
+
+                    b.ToTable("courses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_courses_fee", "fee >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("FeeLedger.Api.Modules.Catalog.Domain.TrainingProgram", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("programs", (string)null);
+                });
+
             modelBuilder.Entity("FeeLedger.Api.Modules.Organization.Domain.Branch", b =>
                 {
                     b.Property<long>("Id")
@@ -56,6 +109,20 @@ namespace FeeLedger.Api.Shared.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("branches", (string)null);
+                });
+
+            modelBuilder.Entity("FeeLedger.Api.Modules.Catalog.Domain.Course", b =>
+                {
+                    b.HasOne("FeeLedger.Api.Modules.Catalog.Domain.TrainingProgram", null)
+                        .WithMany("Courses")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FeeLedger.Api.Modules.Catalog.Domain.TrainingProgram", b =>
+                {
+                    b.Navigation("Courses");
                 });
 #pragma warning restore 612, 618
         }
