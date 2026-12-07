@@ -33,6 +33,11 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
+        if (ChangeTracker.Entries<IAppendOnly>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+        {
+            throw new InvalidOperationException("Financial records cannot be changed or deleted.");
+        }
+
         foreach (var entry in ChangeTracker.Entries<Entity>().Where(e => e.State == EntityState.Modified))
         {
             entry.Entity.MarkUpdated();

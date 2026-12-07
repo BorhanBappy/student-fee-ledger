@@ -1,3 +1,4 @@
+using FeeLedger.Api.Modules.Billing;
 using FeeLedger.Api.Modules.Catalog;
 using FeeLedger.Api.Modules.Enrollment;
 using FeeLedger.Api.Modules.Organization;
@@ -48,5 +49,6 @@ app.MapScalarApiReference();
 app.MapOrganization();
 app.MapCatalog();
 app.MapEnrollment();
+app.MapBilling();
 
 app.Run();
