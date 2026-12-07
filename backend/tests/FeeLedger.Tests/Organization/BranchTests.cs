@@ -55,7 +55,7 @@ public sealed class BranchTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await _client.PostAsync("/branches", new StringContent("not json", Encoding.UTF8, "application/json"));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("পাঠানো তথ্য ঠিক নেই", (await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Title);
+        Assert.Contains("The request is not valid", (await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Title);
     }
 
     [Fact]

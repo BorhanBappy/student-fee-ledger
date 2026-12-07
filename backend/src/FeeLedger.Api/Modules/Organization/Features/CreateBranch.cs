@@ -10,7 +10,7 @@ namespace FeeLedger.Api.Modules.Organization.Features;
 public static class CreateBranch
 {
     private const string SequenceLimitExceeded = "2200H";
-    private const string DuplicateName = "এই নামে branch আগে থেকেই আছে।";
+    private const string DuplicateName = "A branch with this name already exists.";
 
     public sealed record Request(string? Name);
 
@@ -19,12 +19,12 @@ public static class CreateBranch
         var name = request.Name?.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            throw AppException.BadRequest("Branch-এর নাম দিন।");
+            throw AppException.BadRequest("Enter the branch name.");
         }
 
         if (name.Length > Branch.NameMaxLength)
         {
-            throw AppException.BadRequest($"Branch-এর নাম {Branch.NameMaxLength} অক্ষরের বেশি হতে পারবে না।");
+            throw AppException.BadRequest($"The branch name cannot be longer than {Branch.NameMaxLength} characters.");
         }
 
         if (await db.Set<Branch>().AnyAsync(b => b.Name.ToLower() == name.ToLower(), ct))
@@ -60,7 +60,7 @@ public static class CreateBranch
         }
         catch (PostgresException e) when (e.SqlState == SequenceLimitExceeded)
         {
-            throw AppException.Conflict("সর্বোচ্চ ৯৯৯টা branch তৈরি করা যায়।");
+            throw AppException.Conflict("No more than 999 branches can be created.");
         }
     }
 }

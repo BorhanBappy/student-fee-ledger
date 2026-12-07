@@ -12,10 +12,10 @@ public sealed class AppExceptionHandler(IProblemDetailsService problemDetails, I
         var (status, message) = exception switch
         {
             AppException app => (app.StatusCode, app.Message),
-            BadHttpRequestException bad => (bad.StatusCode, "পাঠানো তথ্য ঠিক নেই।"),
+            BadHttpRequestException bad => (bad.StatusCode, "The request is not valid."),
             _ when IsDatabaseUnavailable(exception) =>
-                (StatusCodes.Status503ServiceUnavailable, "Database-এ পৌঁছানো যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"),
-            _ => (StatusCodes.Status500InternalServerError, "Server-এ সমস্যা হয়েছে। আবার চেষ্টা করুন।")
+                (StatusCodes.Status503ServiceUnavailable, "Cannot reach the database. Please try again shortly."),
+            _ => (StatusCodes.Status500InternalServerError, "Something went wrong on the server. Please try again.")
         };
 
         if (status >= StatusCodes.Status500InternalServerError)
