@@ -1,0 +1,33 @@
+# Confidential and local-only files
+*.pdf
+PLAN.md
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+coverage*/
+
+# Node / React
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
