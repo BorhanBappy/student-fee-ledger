@@ -1,3 +1,4 @@
+using FeeLedger.Api.Modules.Organization;
 using FeeLedger.Api.Shared.Data;
 using FeeLedger.Api.Shared.Errors;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseNpgsql(services.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")));
 
+// Without this, unreadable JSON gets an empty 400 outside Development and the handler below never sees it.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -28,5 +31,6 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
 app.MapOpenApi();
+app.MapOrganization();
 
 app.Run();
