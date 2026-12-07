@@ -1,3 +1,3 @@
 namespace FeeLedger.Api.Modules.Organization.Features;
 
-public sealed record BranchResponse(long Id, string Name, string Code);
+public sealed record BranchResponse(Guid Id, string Name, string Code);

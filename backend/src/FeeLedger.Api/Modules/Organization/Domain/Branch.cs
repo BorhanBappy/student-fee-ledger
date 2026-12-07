@@ -1,6 +1,8 @@
+using FeeLedger.Api.Shared.Domain;
+
 namespace FeeLedger.Api.Modules.Organization.Domain;
 
-public sealed class Branch
+public sealed class Branch : Entity
 {
     public const int NameMaxLength = 100;
 
@@ -13,8 +15,6 @@ public sealed class Branch
         Name = name;
         Code = code;
     }
-
-    public long Id { get; private set; }
 
     public string Name { get; private set; } = "";
 

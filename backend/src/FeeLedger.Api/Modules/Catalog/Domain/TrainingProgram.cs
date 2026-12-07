@@ -1,7 +1,9 @@
+using FeeLedger.Api.Shared.Domain;
+
 namespace FeeLedger.Api.Modules.Catalog.Domain;
 
 // Not called "Program", because that is the name of the application's entry class.
-public sealed class TrainingProgram
+public sealed class TrainingProgram : Entity
 {
     public const int NameMaxLength = 150;
     public const int MaxCourses = 50;
@@ -15,8 +17,6 @@ public sealed class TrainingProgram
         Name = name;
         Courses = courses.ToList();
     }
-
-    public long Id { get; private set; }
 
     public string Name { get; private set; } = "";
 

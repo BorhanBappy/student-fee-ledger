@@ -14,7 +14,12 @@ public static class CreateBranch
 
     public sealed record Request(string? Name);
 
-    public static async Task<IResult> Handle(Request request, AppDbContext db, CancellationToken ct)
+    public static async Task<IResult> Handle(
+        Request request,
+        IRepository<Branch> branches,
+        IUnitOfWork unitOfWork,
+        AppDbContext db,
+        CancellationToken ct)
     {
         var name = request.Name?.Trim();
         if (string.IsNullOrEmpty(name))
@@ -27,17 +32,17 @@ public static class CreateBranch
             throw AppException.BadRequest($"The branch name cannot be longer than {Branch.NameMaxLength} characters.");
         }
 
-        if (await db.Set<Branch>().AnyAsync(b => b.Name.ToLower() == name.ToLower(), ct))
+        if (await branches.ExistsAsync(b => b.Name.ToLower() == name.ToLower(), ct))
         {
             throw AppException.Conflict(DuplicateName);
         }
 
         var branch = new Branch(name, await NextCode(db, ct));
-        db.Add(branch);
+        branches.Add(branch);
 
         try
         {
-            await db.SaveChangesAsync(ct);
+            await unitOfWork.SaveChangesAsync(ct);
         }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {

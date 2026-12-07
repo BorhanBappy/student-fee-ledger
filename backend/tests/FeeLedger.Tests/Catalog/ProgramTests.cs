@@ -23,13 +23,13 @@ public sealed class ProgramTests(ApiFactory factory) : IClassFixture<ApiFactory>
         return (await response.Content.ReadFromJsonAsync<ProgramResponse>())!;
     }
 
-    private async Task<ProgramResponse> Find(HttpClient client, long programId)
+    private async Task<ProgramResponse> Find(HttpClient client, Guid programId)
     {
         var programs = await client.GetFromJsonAsync<List<ProgramResponse>>("/programs");
         return programs!.Single(p => p.Id == programId);
     }
 
-    private Task<HttpResponseMessage> ChangeFee(long courseId, long fee) =>
+    private Task<HttpResponseMessage> ChangeFee(Guid courseId, long fee) =>
         _client.PatchAsJsonAsync($"/courses/{courseId}", new { fee });
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class ProgramTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Unknown_course_returns_404()
     {
-        Assert.Equal(HttpStatusCode.NotFound, (await ChangeFee(999999, 100)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await ChangeFee(Guid.NewGuid(), 100)).StatusCode);
     }
 
     [Fact]

@@ -6,10 +6,9 @@ namespace FeeLedger.Api.Modules.Organization.Features;
 
 public static class GetBranches
 {
-    public static async Task<IResult> Handle(AppDbContext db, CancellationToken ct)
+    public static async Task<IResult> Handle(IRepository<Branch> repository, CancellationToken ct)
     {
-        var branches = await db.Set<Branch>()
-            .AsNoTracking()
+        var branches = await repository.Query()
             .OrderBy(b => b.Name)
             .Select(b => new BranchResponse(b.Id, b.Name, b.Code))
             .ToListAsync(ct);

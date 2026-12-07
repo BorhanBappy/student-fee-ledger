@@ -32,7 +32,7 @@ public static class CatalogModule
         programs.MapPost("/", CreateProgram.Handle);
         programs.MapGet("/", GetPrograms.Handle);
 
-        app.MapPatch("/courses/{courseId:long}", ChangeCourseFee.Handle).WithTags("Programs");
+        app.MapPatch("/courses/{courseId:guid}", ChangeCourseFee.Handle).WithTags("Programs");
 
         return app;
     }
