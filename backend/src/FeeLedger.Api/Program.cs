@@ -2,6 +2,7 @@ using FeeLedger.Api.Modules.Billing;
 using FeeLedger.Api.Modules.Catalog;
 using FeeLedger.Api.Modules.Enrollment;
 using FeeLedger.Api.Modules.Organization;
+using FeeLedger.Api.Modules.Reports;
 using FeeLedger.Api.Shared.Data;
 using FeeLedger.Api.Shared.Errors;
 using Microsoft.AspNetCore.OpenApi;
@@ -50,5 +51,6 @@ app.MapOrganization();
 app.MapCatalog();
 app.MapEnrollment();
 app.MapBilling();
+app.MapReports();
 
 app.Run();
