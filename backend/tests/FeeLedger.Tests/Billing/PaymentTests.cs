@@ -214,4 +214,40 @@ public sealed class PaymentTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(Enumerable.Range(1, 20).Select(i => $"{branch.Code}{i:0000000}"), numbers.Order());
     }
+
+    [Fact]
+    public async Task Failed_payments_among_simultaneous_ones_leave_no_gap_in_receipt_numbers()
+    {
+        var (branch, program) = await Setup();
+        var students = new List<StudentDetailsResponse>();
+        for (var i = 0; i < 20; i++)
+        {
+            students.Add(await Admit(branch, program));
+        }
+
+        // 10 good payments, 5 above the due, and 5 for different students with one shared key.
+        // A shared key can fail after the receipt number was taken; the rollback must give it back.
+        var sharedKey = Guid.NewGuid().ToString();
+        var responses = await Task.WhenAll(students.Select((s, i) => i switch
+        {
+            < 10 => Pay(s.Id, branch.Id, 100),
+            < 15 => Pay(s.Id, branch.Id, 20000),
+            _ => Pay(s.Id, branch.Id, 100, sharedKey)
+        }));
+
+        Assert.Equal(5, responses.Count(r => r.StatusCode == HttpStatusCode.UnprocessableEntity));
+        Assert.Equal(4, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+
+        var numbers = new List<string>();
+        foreach (var response in responses.Where(r => r.StatusCode == HttpStatusCode.Created))
+        {
+            numbers.Add((await Read(response)).ReceiptNo);
+        }
+
+        Assert.Equal(Enumerable.Range(1, 11).Select(i => $"{branch.Code}{i:0000000}"), numbers.Order());
+
+        // The next payment continues right after the last number.
+        var next = await Read(await Pay(students[0].Id, branch.Id, 100));
+        Assert.Equal($"{branch.Code}0000012", next.ReceiptNo);
+    }
 }
