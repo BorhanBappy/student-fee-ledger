@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useCreateProgram } from '../../api/programs';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { toNumberOrNull } from '../../utils/numberInput';
+import { randomId } from '../../utils/randomId';
 
 interface CourseRow {
   key: string;
@@ -11,7 +12,7 @@ interface CourseRow {
   fee: number | string;
 }
 
-const emptyRow = (): CourseRow => ({ key: crypto.randomUUID(), name: '', fee: '' });
+const emptyRow = (): CourseRow => ({ key: randomId(), name: '', fee: '' });
 
 export function ProgramForm() {
   const createProgram = useCreateProgram();
