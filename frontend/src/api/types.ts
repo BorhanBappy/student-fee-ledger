@@ -74,3 +74,55 @@ export interface StudentDetails {
   courses: StudentCourse[];
   payments: Payment[];
 }
+
+export interface CollectedPayment {
+  paymentId: string;
+  receiptNo: string;
+  studentId: string;
+  studentName: string;
+  amount: number;
+  receivedAt: string;
+}
+
+export interface CollectedReversal {
+  reversalId: string;
+  paymentId: string;
+  receiptNo: string;
+  studentId: string;
+  studentName: string;
+  amount: number;
+  reason: string;
+  receivedAt: string;
+  reversedAt: string;
+}
+
+export interface CollectionReport {
+  branchId: string;
+  branchName: string;
+  /** YYYY-MM-DD, a day in Dhaka. */
+  date: string;
+  totalCollected: number;
+  totalReversed: number;
+  net: number;
+  payments: CollectedPayment[];
+  reversals: CollectedReversal[];
+}
+
+export interface ProgramDue {
+  programId: string;
+  programName: string;
+  studentCount: number;
+  totalPayable: number;
+  totalPaid: number;
+  totalDue: number;
+}
+
+export interface DueReport {
+  branchId: string;
+  branchName: string;
+  studentCount: number;
+  totalPayable: number;
+  totalPaid: number;
+  totalDue: number;
+  programs: ProgramDue[];
+}

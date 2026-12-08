@@ -1,10 +1,10 @@
-import { Alert, Anchor, Card, Grid, Group, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Card, Grid, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useStudent } from '../../api/students';
+import { AmountCard } from '../../components/AmountCard';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { formatDhakaDateTime } from '../../utils/dhakaTime';
-import { formatTaka } from '../../utils/money';
 import { StudentCourseTable } from '../students/StudentCourseTable';
 import { PaymentForm } from './PaymentForm';
 import { PaymentTable } from './PaymentTable';
@@ -50,9 +50,9 @@ export function StudentDetailsPage() {
       </div>
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <Amount label="Payable" value={s.totalPayable} />
-        <Amount label="Paid" value={s.totalPaid} />
-        <Amount label="Due" value={s.due} color={s.due > 0 ? 'red' : 'green'} />
+        <AmountCard label="Payable" value={s.totalPayable} />
+        <AmountCard label="Paid" value={s.totalPaid} />
+        <AmountCard label="Due" value={s.due} color={s.due > 0 ? 'red' : 'green'} />
       </SimpleGrid>
 
       <Grid>
@@ -68,18 +68,5 @@ export function StudentDetailsPage() {
 
       <PaymentTable payments={s.payments} />
     </Stack>
-  );
-}
-
-function Amount({ label, value, color }: { label: string; value: number; color?: string }) {
-  return (
-    <Paper withBorder p="md">
-      <Group justify="space-between">
-        <Text c="dimmed">{label}</Text>
-        <Text fw={700} size="xl" c={color}>
-          {formatTaka(value)}
-        </Text>
-      </Group>
-    </Paper>
   );
 }

@@ -5,6 +5,8 @@ import { BranchSelect } from './BranchSelect';
 const links = [
   { to: '/students', label: 'Students' },
   { to: '/admission', label: 'Admission' },
+  { to: '/reports/collection', label: 'Collection' },
+  { to: '/reports/dues', label: 'Dues' },
   { to: '/setup', label: 'Setup' },
 ];
 
