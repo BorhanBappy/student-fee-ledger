@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { Layout } from './components/Layout';
 import { NotFound, RouteError } from './components/RouteError';
+import { SetupPage } from './features/setup/SetupPage';
 
 export const router = createBrowserRouter([
   {
@@ -12,6 +13,7 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="/students" replace /> },
+          { path: 'setup', element: <SetupPage /> },
           { path: '*', element: <NotFound /> },
         ],
       },
