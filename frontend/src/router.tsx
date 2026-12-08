@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { NotFound, RouteError } from './components/RouteError';
 import { AdmissionPage } from './features/admission/AdmissionPage';
 import { SetupPage } from './features/setup/SetupPage';
+import { StudentListPage } from './features/students/StudentListPage';
 
 export const router = createBrowserRouter([
   {
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/students" replace /> },
           { path: 'setup', element: <SetupPage /> },
           { path: 'admission', element: <AdmissionPage /> },
+          { path: 'students', element: <StudentListPage /> },
           { path: '*', element: <NotFound /> },
         ],
       },
