@@ -18,18 +18,36 @@ public static class ReversePayment
         AppDbContext db,
         CancellationToken ct)
     {
-        // TODO 1: Trim the reason. Empty or longer than Reversal.ReasonMaxLength: 400.
+        var reason = request.Reason?.Trim();
+        if (string.IsNullOrEmpty(reason))
+        {
+            throw AppException.BadRequest("Enter the reason for the reversal.");
+        }
 
-        // TODO 2: Load the payment. Not found: 404.
+        if (reason.Length > Reversal.ReasonMaxLength)
+        {
+            throw AppException.BadRequest($"The reason cannot be longer than {Reversal.ReasonMaxLength} characters.");
+        }
 
-        // TODO 3: Begin a transaction and lock the student's row.
+        var payment = await payments.Query().SingleOrDefaultAsync(p => p.Id == paymentId, ct)
+            ?? throw AppException.NotFound("Payment not found.");
 
-        // TODO 4: Already reversed: 409.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await StudentLock.Acquire(db, payment.StudentId, ct);
 
-        // TODO 5: Add the reversal, save, commit.
+        // Checked after the lock, so only one of two simultaneous requests gets past here.
+        if (await reversals.ExistsAsync(r => r.PaymentId == paymentId, ct))
+        {
+            throw AppException.Conflict("This payment is already reversed.");
+        }
 
-        // TODO 6: Return 201 with a ReversalResponse.
+        var reversal = new Reversal(paymentId, reason);
+        reversals.Add(reversal);
+        await unitOfWork.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
-        throw new NotImplementedException();
+        return Results.Created(
+            $"/students/{payment.StudentId}",
+            new ReversalResponse(reversal.Id, reversal.PaymentId, reversal.Reason, reversal.ReversedAt));
     }
 }

@@ -1,3 +1,5 @@
+using FeeLedger.Api.Modules.Billing.Features;
+
 namespace FeeLedger.Api.Modules.Enrollment.Features;
 
 public sealed record StudentCourseResponse(Guid CourseId, string Name, long Fee, long Discount, long Payable);
@@ -27,4 +29,5 @@ public sealed record StudentDetailsResponse(
     long TotalPaid,
     long Due,
     DateTimeOffset EnrolledAt,
-    IReadOnlyList<StudentCourseResponse> Courses);
+    IReadOnlyList<StudentCourseResponse> Courses,
+    IReadOnlyList<PaymentResponse> Payments);

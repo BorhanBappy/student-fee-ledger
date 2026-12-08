@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using FeeLedger.Api.Modules.Billing.Domain;
 using FeeLedger.Api.Modules.Catalog.Domain;
 using FeeLedger.Api.Modules.Enrollment.Domain;
 using FeeLedger.Api.Modules.Organization.Domain;
@@ -25,6 +26,8 @@ public static partial class AdmitStudent
         IRepository<Course> courseRepository,
         IRepository<Student> students,
         IRepository<StudentCourse> studentCourses,
+        IRepository<Payment> payments,
+        IRepository<Reversal> reversals,
         IUnitOfWork unitOfWork,
         CancellationToken ct)
     {
@@ -78,7 +81,7 @@ public static partial class AdmitStudent
         await unitOfWork.SaveChangesAsync(ct);
 
         return Results.Created($"/students/{student.Id}", await GetStudentDetails.Load(
-            student.Id, students, studentCourses, branches, programs, courseRepository, ct));
+            student.Id, students, studentCourses, branches, programs, courseRepository, payments, reversals, ct));
     }
 
     private static string RequireName(string? value)
