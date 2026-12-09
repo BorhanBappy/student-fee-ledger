@@ -2,6 +2,7 @@ import {
   Button,
   Card,
   Checkbox,
+  Grid,
   Group,
   NumberInput,
   Select,
@@ -9,7 +10,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
@@ -19,6 +19,8 @@ import type { StudentDetails } from '../../api/types';
 import { useSelectedBranch } from '../../branch/useSelectedBranch';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { NeedBranch } from '../../components/NeedBranch';
+import { PageHeader } from '../../components/PageHeader';
+import { Panel } from '../../components/Panel';
 import { formatTaka } from '../../utils/money';
 import { toNumberOrNull } from '../../utils/numberInput';
 import { StudentCourseTable } from '../students/StudentCourseTable';
@@ -27,8 +29,8 @@ export function AdmissionPage() {
   const [admitted, setAdmitted] = useState<StudentDetails | null>(null);
 
   return (
-    <Stack maw={720}>
-      <Title order={2}>Admission</Title>
+    <Stack maw={1040} mx="auto" gap="lg">
+      <PageHeader title="Admission" description="Enter the student, choose the courses, then check the total." />
       {admitted ? (
         <AdmissionResult student={admitted} onNext={() => setAdmitted(null)} />
       ) : (
@@ -73,10 +75,12 @@ function AdmissionForm({ onAdmitted }: { onAdmitted: (student: StudentDetails) =
   }
 
   return (
-    <Card withBorder>
-      <form onSubmit={submit}>
-        <Stack>
-          {!branch && <NeedBranch action="admit a student" />}
+    <form onSubmit={submit}>
+      <Stack>
+        {!branch && <NeedBranch action="admit a student" />}
+        <Grid>
+          <Grid.Col span={{ base: 12, md: 8 }}>
+            <Panel title="Student and courses">
 
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput label="Student name" value={name} onChange={(e) => setName(e.currentTarget.value)} required />
@@ -123,24 +127,50 @@ function AdmissionForm({ onAdmitted }: { onAdmitted: (student: StudentDetails) =
             w={160}
           />
 
-          <Group justify="space-between">
-            <Text>
-              Total fee: <b>{formatTaka(totalFee)}</b>
-            </Text>
-            <Button type="submit" loading={admit.isPending} disabled={!branch || courseIds.length === 0}>
-              Admit student
-            </Button>
-          </Group>
-          <ErrorAlert error={admit.error} title="The student was not admitted" />
-        </Stack>
-      </form>
-    </Card>
+            </Panel>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <Panel title="Summary">
+              {program ? (
+                <Stack gap={4}>
+                  {program.courses
+                    .filter((c) => courseIds.includes(c.id))
+                    .map((c) => (
+                      <Group key={c.id} justify="space-between" wrap="nowrap">
+                        <Text size="sm">{c.name}</Text>
+                        <Text size="sm">{formatTaka(c.fee)}</Text>
+                      </Group>
+                    ))}
+                </Stack>
+              ) : (
+                <Text size="sm" c="dimmed">
+                  Select a program to see its fee.
+                </Text>
+              )}
+              <Group justify="space-between" className="perforated">
+                <Text>Total fee</Text>
+                <Text fw={700} fz={24}>
+                  {formatTaka(totalFee)}
+                </Text>
+              </Group>
+              <Text size="xs" c="dimmed">
+                The discount is taken off when the student is admitted.
+              </Text>
+              <Button type="submit" size="md" loading={admit.isPending} disabled={!branch || courseIds.length === 0}>
+                Admit student
+              </Button>
+              <ErrorAlert error={admit.error} title="The student was not admitted" />
+            </Panel>
+          </Grid.Col>
+        </Grid>
+      </Stack>
+    </form>
   );
 }
 
 function AdmissionResult({ student, onNext }: { student: StudentDetails; onNext: () => void }) {
   return (
-    <Card withBorder>
+    <Card>
       <Stack>
         <Text>
           <b>{student.name}</b> ({student.mobile}) is admitted to <b>{student.programName}</b> at{' '}

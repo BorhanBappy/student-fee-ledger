@@ -23,7 +23,7 @@ export function BranchSelect() {
       onChange={setBranchId}
       disabled={!branches.data?.length}
       searchable
-      w={240}
+      w={{ base: 150, sm: 240 }}
     />
   );
 }

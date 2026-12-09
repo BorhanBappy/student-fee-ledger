@@ -1,19 +1,10 @@
-import { SimpleGrid, Stack, Title } from '@mantine/core';
-import { BranchSection } from './BranchSection';
-import { ProgramForm } from './ProgramForm';
-import { ProgramList } from './ProgramList';
+import { Stack } from '@mantine/core';
+import { Outlet } from 'react-router';
 
 export function SetupPage() {
   return (
-    <Stack>
-      <Title order={2}>Setup</Title>
-      <SimpleGrid cols={{ base: 1, md: 2 }}>
-        <Stack>
-          <BranchSection />
-          <ProgramForm />
-        </Stack>
-        <ProgramList />
-      </SimpleGrid>
+    <Stack maw={880} mx="auto" gap="lg">
+      <Outlet />
     </Stack>
   );
 }

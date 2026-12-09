@@ -1,122 +1,66 @@
-import { Button, Card, Group, Loader, NumberInput, Stack, Table, Text, Title } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { Button, Loader, Table } from '@mantine/core';
 import { useState } from 'react';
-import { useChangeCourseFee, usePrograms } from '../../api/programs';
-import type { Course } from '../../api/types';
+import { Link } from 'react-router';
+import { usePrograms } from '../../api/programs';
 import { ErrorAlert } from '../../components/ErrorAlert';
-import { formatTaka } from '../../utils/money';
-import { toNumberOrNull } from '../../utils/numberInput';
+import { PlusIcon } from '../../components/icons';
+import { Panel } from '../../components/Panel';
+import { ProgramForm } from './ProgramForm';
 
 export function ProgramList() {
   const programs = usePrograms();
+  const [adding, setAdding] = useState(false);
+
+  // With no program yet, the form is the only thing to do, so it is open.
+  const empty = programs.data?.length === 0;
+  const formOpen = adding || empty;
 
   return (
-    <Card withBorder>
-      <Stack>
-        <Title order={4}>Programs and fees</Title>
-        <Text size="sm" c="dimmed">
-          A new fee applies to new admissions only. Students already admitted keep their fee.
-        </Text>
-
-        {programs.isPending && <Loader size="sm" />}
-        <ErrorAlert error={programs.error} title="Cannot load the programs" />
-        {programs.data?.length === 0 && <Text c="dimmed">No programs yet.</Text>}
-
-        {programs.data?.map((program) => (
-          <Stack key={program.id} gap="xs">
-            <Text fw={600}>{program.name}</Text>
-            <Table>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Course</Table.Th>
-                  <Table.Th>Fee</Table.Th>
-                  <Table.Th />
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {program.courses.map((course) => (
-                  <CourseFeeRow key={course.id} course={course} />
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Stack>
-        ))}
-      </Stack>
-    </Card>
-  );
-}
-
-function CourseFeeRow({ course }: { course: Course }) {
-  const changeFee = useChangeCourseFee();
-  const [editing, setEditing] = useState(false);
-  const [fee, setFee] = useState<number | string>(course.fee);
-
-  function save() {
-    changeFee.mutate(
-      { courseId: course.id, fee: toNumberOrNull(fee) },
-      {
-        onSuccess: (updated) => {
-          notifications.show({ color: 'green', message: `Fee of ${updated.name} is now ${formatTaka(updated.fee)}.` });
-          setEditing(false);
-        },
-      },
-    );
-  }
-
-  function cancel() {
-    setFee(course.fee);
-    changeFee.reset();
-    setEditing(false);
-  }
-
-  if (!editing) {
-    return (
-      <Table.Tr>
-        <Table.Td>{course.name}</Table.Td>
-        <Table.Td>{formatTaka(course.fee)}</Table.Td>
-        <Table.Td>
-          <Button
-            size="xs"
-            variant="subtle"
-            onClick={() => {
-              setFee(course.fee);
-              setEditing(true);
-            }}
-          >
-            Change fee
+    <Panel
+      title="Programs"
+      description="A program is a batch students are admitted to. Add its courses and fees on the next screen."
+      action={
+        !formOpen && (
+          <Button leftSection={<PlusIcon />} onClick={() => setAdding(true)}>
+            New program
           </Button>
-        </Table.Td>
-      </Table.Tr>
-    );
-  }
-
-  return (
-    <Table.Tr>
-      <Table.Td>{course.name}</Table.Td>
-      <Table.Td>
-        <NumberInput
-          aria-label={`New fee for ${course.name}`}
-          value={fee}
-          onChange={setFee}
-          min={0}
-          allowNegative={false}
-          allowDecimal={false}
-          thousandSeparator=","
-          size="xs"
-          w={140}
-          error={changeFee.error?.message}
+        )
+      }
+    >
+      {formOpen && (
+        <ProgramForm
+          onCreated={() => setAdding(false)}
+          onCancel={empty ? undefined : () => setAdding(false)}
         />
-      </Table.Td>
-      <Table.Td>
-        <Group gap="xs" wrap="nowrap">
-          <Button size="xs" onClick={save} loading={changeFee.isPending}>
-            Save
-          </Button>
-          <Button size="xs" variant="default" onClick={cancel} disabled={changeFee.isPending}>
-            Cancel
-          </Button>
-        </Group>
-      </Table.Td>
-    </Table.Tr>
+      )}
+
+      {programs.isPending && <Loader size="sm" />}
+      <ErrorAlert error={programs.error} title="Cannot load the programs" />
+
+      {!!programs.data?.length && (
+        <Table>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Program</Table.Th>
+              <Table.Th ta="right">Courses</Table.Th>
+              <Table.Th w="25%" />
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {programs.data.map((program) => (
+              <Table.Tr key={program.id}>
+                <Table.Td>{program.name}</Table.Td>
+                <Table.Td ta="right">{program.courses.length}</Table.Td>
+                <Table.Td ta="right">
+                  <Button component={Link} to={`/setup/courses?program=${program.id}`} size="xs" variant="light">
+                    Courses and fees
+                  </Button>
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      )}
+    </Panel>
   );
 }

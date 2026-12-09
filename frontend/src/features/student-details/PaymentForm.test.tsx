@@ -118,4 +118,26 @@ describe('PaymentForm', () => {
     await waitFor(() => expect(http.adapter).toHaveBeenCalledTimes(1));
     expect(JSON.parse(http.request(0).config.data).receivedAt).toBe('2026-12-08T15:30:00+06:00');
   });
+
+  it('shows a running Dhaka clock and lets the server stamp it when it is not changed', async () => {
+    renderWithProviders(<PaymentForm student={student} />);
+
+    const field = screen.getByLabelText(/Received at/) as HTMLInputElement;
+    expect(field.value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/);
+
+    await enterAmount();
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(http.adapter).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(http.request(0).config.data).receivedAt).toBeUndefined();
+  });
+
+  it('offers to print the receipt after a payment', async () => {
+    renderWithProviders(<PaymentForm student={student} />);
+    await enterAmount();
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(http.adapter).toHaveBeenCalledTimes(1));
+    http.respond(0, 201, payment('0010000009'));
+
+    expect(await screen.findByRole('button', { name: /Print receipt/ })).toBeInTheDocument();
+  });
 });

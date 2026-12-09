@@ -108,6 +108,36 @@ export interface CollectionReport {
   reversals: CollectedReversal[];
 }
 
+export interface BranchCollection {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  collected: number;
+  reversed: number;
+  net: number;
+}
+
+export interface PeriodCollection {
+  /** YYYY-MM-DD for a day, YYYY-MM for a month, YYYY for a year. */
+  key: string;
+  collected: number;
+  reversed: number;
+  net: number;
+}
+
+export interface CollectionSummary {
+  from: string;
+  to: string;
+  /** Null when the summary covers all branches. */
+  branchId: string | null;
+  totalCollected: number;
+  totalReversed: number;
+  net: number;
+  periodUnit: 'day' | 'month' | 'year';
+  branches: BranchCollection[];
+  periods: PeriodCollection[];
+}
+
 export interface ProgramDue {
   programId: string;
   programName: string;

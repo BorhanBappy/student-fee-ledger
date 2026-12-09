@@ -1,7 +1,8 @@
-import { Alert, Card, Group, Loader, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Card, Group, Loader, Stack, Table, Text } from '@mantine/core';
 import { useDues } from '../../api/reports';
-import { AmountCard } from '../../components/AmountCard';
+import { AmountStrip } from '../../components/AmountStrip';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { PageHeader } from '../../components/PageHeader';
 import { formatTaka } from '../../utils/money';
 import { ReportBranchSelect } from './ReportBranchSelect';
 import { useReportBranch } from './useReportBranch';
@@ -11,8 +12,8 @@ export function DueReportPage() {
   const report = useDues(branchId);
 
   return (
-    <Stack>
-      <Title order={2}>Due report</Title>
+    <Stack gap="lg">
+      <PageHeader title="Due report" description="What is still to be collected, by program." />
       <Group align="flex-end">
         <ReportBranchSelect value={branchId} onChange={setBranchId} />
         {report.isFetching && <Loader size="sm" mb={8} />}
@@ -26,17 +27,24 @@ export function DueReportPage() {
           <Text c="dimmed">
             {report.data.studentCount} students admitted at {report.data.branchName}, wherever they paid.
           </Text>
-          <SimpleGrid cols={{ base: 1, sm: 3 }}>
-            <AmountCard label="Payable" value={report.data.totalPayable} />
-            <AmountCard label="Paid" value={report.data.totalPaid} />
-            <AmountCard label="Due" value={report.data.totalDue} color={report.data.totalDue > 0 ? 'red' : 'green'} />
-          </SimpleGrid>
+          <AmountStrip
+            amounts={[
+              { label: 'Payable', value: report.data.totalPayable },
+              { label: 'Paid', value: report.data.totalPaid, color: 'var(--paid-ink)' },
+              {
+                label: 'Due',
+                value: report.data.totalDue,
+                color: report.data.totalDue > 0 ? 'var(--due-ink)' : 'var(--paid-ink)',
+              },
+            ]}
+          />
 
-          <Card withBorder>
+          <Card>
             {report.data.programs.length === 0 ? (
               <Text c="dimmed">No students are admitted at this branch.</Text>
             ) : (
-              <Table striped>
+              <Table.ScrollContainer minWidth={560}>
+              <Table>
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>Program</Table.Th>
@@ -67,6 +75,7 @@ export function DueReportPage() {
                   </Table.Tr>
                 </Table.Tfoot>
               </Table>
+              </Table.ScrollContainer>
             )}
           </Card>
         </>

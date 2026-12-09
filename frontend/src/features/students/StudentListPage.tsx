@@ -1,8 +1,11 @@
-import { Anchor, Badge, Group, Loader, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import { Anchor, Button, Card, Loader, Stack, Table, Text, TextInput } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { Link, useSearchParams } from 'react-router';
 import { useStudents } from '../../api/students';
+import { Balance } from '../../components/Balance';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { PlusIcon } from '../../components/icons';
+import { PageHeader } from '../../components/PageHeader';
 import { formatTaka } from '../../utils/money';
 
 export function StudentListPage() {
@@ -13,27 +16,39 @@ export function StudentListPage() {
   const students = useStudents(debouncedSearch);
 
   return (
-    <Stack>
-      <Group justify="space-between" align="flex-end">
-        <Title order={2}>Students</Title>
-        <TextInput
+    <Stack gap="lg">
+      <PageHeader
+        title="Students"
+        description="Open a student to take a payment or see the history."
+        action={
+          <Button component={Link} to="/admission" leftSection={<PlusIcon />}>
+            New admission
+          </Button>
+        }
+      />
+
+      <ErrorAlert error={students.error} title="Cannot load the students" />
+
+      <Card>
+        <Stack>
+          <TextInput
           aria-label="Search"
           placeholder="Search by name or mobile"
           value={search}
           onChange={(e) => setParams(e.currentTarget.value ? { search: e.currentTarget.value } : {}, { replace: true })}
           rightSection={students.isFetching ? <Loader size="xs" /> : null}
-          w={300}
+          maw={360}
         />
-      </Group>
-
-      <ErrorAlert error={students.error} title="Cannot load the students" />
       {students.isPending && <Loader />}
       {students.data?.length === 0 && (
-        <Text c="dimmed">{debouncedSearch ? 'No student matches this search.' : 'No students yet.'}</Text>
+        <Text c="dimmed">
+          {debouncedSearch ? 'No student matches this search.' : 'No students yet. Use "New admission" to add one.'}
+        </Text>
       )}
 
       {!!students.data?.length && (
-        <Table striped highlightOnHover>
+        <Table.ScrollContainer minWidth={760}>
+        <Table>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Name</Table.Th>
@@ -59,21 +74,16 @@ export function StudentListPage() {
                 <Table.Td ta="right">{formatTaka(s.totalPayable)}</Table.Td>
                 <Table.Td ta="right">{formatTaka(s.totalPaid)}</Table.Td>
                 <Table.Td ta="right">
-                  {s.due > 0 ? (
-                    <Badge color="red" variant="light">
-                      {formatTaka(s.due)}
-                    </Badge>
-                  ) : (
-                    <Badge color="green" variant="light">
-                      Paid
-                    </Badge>
-                  )}
+                  <Balance due={s.due} />
                 </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
         </Table>
+        </Table.ScrollContainer>
       )}
+        </Stack>
+      </Card>
     </Stack>
   );
 }

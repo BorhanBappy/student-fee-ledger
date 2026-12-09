@@ -1,22 +1,24 @@
-import { Badge, Button, Card, Group, Modal, Stack, Table, Text, Textarea, Title } from '@mantine/core';
+import { Badge, Button, Group, Modal, Stack, Table, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useState, type FormEvent } from 'react';
 import { useReversePayment } from '../../api/payments';
-import type { Payment } from '../../api/types';
+import type { Payment, StudentDetails } from '../../api/types';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { Panel } from '../../components/Panel';
+import { PrintReceiptButton } from '../../components/PrintReceiptButton';
+import { ReceiptNo } from '../../components/ReceiptNo';
 import { formatDhakaDateTime } from '../../utils/dhakaTime';
 import { formatTaka } from '../../utils/money';
 
-export function PaymentTable({ payments }: { payments: Payment[] }) {
+export function PaymentTable({ student, payments }: { student: StudentDetails; payments: Payment[] }) {
   const [reversing, setReversing] = useState<Payment | null>(null);
 
   return (
-    <Card withBorder>
-      <Stack>
-        <Title order={4}>Payments</Title>
+    <Panel title="Payments">
         {payments.length === 0 ? (
           <Text c="dimmed">No payments yet.</Text>
         ) : (
+          <Table.ScrollContainer minWidth={720}>
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -31,7 +33,9 @@ export function PaymentTable({ payments }: { payments: Payment[] }) {
             <Table.Tbody>
               {payments.map((p) => (
                 <Table.Tr key={p.id} c={p.reversal ? 'dimmed' : undefined}>
-                  <Table.Td ff="monospace">{p.receiptNo}</Table.Td>
+                  <Table.Td>
+                    <ReceiptNo value={p.receiptNo} />
+                  </Table.Td>
                   <Table.Td>{formatDhakaDateTime(p.receivedAt)}</Table.Td>
                   <Table.Td>{p.branchName}</Table.Td>
                   <Table.Td ta="right" td={p.reversal ? 'line-through' : undefined}>
@@ -55,20 +59,23 @@ export function PaymentTable({ payments }: { payments: Payment[] }) {
                   </Table.Td>
                   <Table.Td>
                     {!p.reversal && (
-                      <Button size="xs" variant="subtle" color="red" onClick={() => setReversing(p)}>
-                        Reverse
-                      </Button>
+                      <Group gap="xs" wrap="nowrap" justify="flex-end">
+                        <PrintReceiptButton student={student} payment={p} size="xs" variant="subtle" />
+                        <Button size="xs" variant="subtle" color="red" onClick={() => setReversing(p)}>
+                          Reverse
+                        </Button>
+                      </Group>
                     )}
                   </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
+          </Table.ScrollContainer>
         )}
-      </Stack>
 
       {reversing && <ReverseModal payment={reversing} onClose={() => setReversing(null)} />}
-    </Card>
+    </Panel>
   );
 }
 

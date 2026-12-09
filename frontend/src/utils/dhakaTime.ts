@@ -33,6 +33,11 @@ export function nowInDhakaLocal(now: Date = new Date()): string {
   return new Date(now.getTime() + DHAKA_OFFSET_MS).toISOString().slice(0, 16);
 }
 
+/** The current Dhaka time with seconds, for a clock: "2026-12-08T15:30:45". */
+export function nowInDhakaLocalWithSeconds(now: Date = new Date()): string {
+  return new Date(now.getTime() + DHAKA_OFFSET_MS).toISOString().slice(0, 19);
+}
+
 /** Today's date in Dhaka, for example "2026-12-08". */
 export function todayInDhaka(now: Date = new Date()): string {
   return nowInDhakaLocal(now).slice(0, 10);

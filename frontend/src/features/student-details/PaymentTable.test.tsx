@@ -1,12 +1,33 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders, testBranch } from '../../test/render';
+import type { StudentDetails } from '../../api/types';
 import { PaymentTable } from './PaymentTable';
+
+const student: StudentDetails = {
+  id: 'student-1',
+  name: 'Rahim',
+  mobile: '01712345678',
+  branchId: testBranch.id,
+  branchName: testBranch.name,
+  programId: 'program-1',
+  programName: 'Web Development',
+  discountPercent: 0,
+  totalFee: 1000,
+  totalDiscount: 0,
+  totalPayable: 1000,
+  totalPaid: 0,
+  due: 1000,
+  enrolledAt: '2026-12-08T04:00:00Z',
+  courses: [],
+  payments: [],
+};
 
 describe('PaymentTable', () => {
   it('shows times in Dhaka time while the browser is in another time zone', () => {
     renderWithProviders(
       <PaymentTable
+        student={student}
         payments={[
           {
             id: 'payment-1',

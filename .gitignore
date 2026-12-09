@@ -1,6 +1,9 @@
 # Confidential and local-only files
 *.pdf
 PLAN.md
+PRODUCT.md
+DESIGN.md
+.impeccable/
 
 # .NET
 bin/

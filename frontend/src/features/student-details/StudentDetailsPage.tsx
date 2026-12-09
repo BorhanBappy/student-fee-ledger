@@ -1,9 +1,12 @@
-import { Alert, Anchor, Card, Grid, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Grid, Loader, Stack } from '@mantine/core';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useStudent } from '../../api/students';
-import { AmountCard } from '../../components/AmountCard';
+import { AmountStrip } from '../../components/AmountStrip';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { BackIcon } from '../../components/icons';
+import { PageHeader } from '../../components/PageHeader';
+import { Panel } from '../../components/Panel';
 import { formatDhakaDateTime } from '../../utils/dhakaTime';
 import { StudentCourseTable } from '../students/StudentCourseTable';
 import { PaymentForm } from './PaymentForm';
@@ -38,35 +41,37 @@ export function StudentDetailsPage() {
   const s = student.data;
 
   return (
-    <Stack>
-      <div>
-        <Anchor component={Link} to="/students" size="sm">
-          ← Students
+    <Stack gap="lg">
+      <Stack gap="xs" align="flex-start">
+        <Anchor component={Link} to="/students" size="sm" display="inline-flex" style={{ gap: 6, alignItems: 'center' }}>
+          <BackIcon /> Students
         </Anchor>
-        <Title order={2}>{s.name}</Title>
-        <Text c="dimmed">
-          {s.mobile} · {s.programName} · admitted at {s.branchName} on {formatDhakaDateTime(s.enrolledAt)}
-        </Text>
-      </div>
+        <PageHeader
+          title={s.name}
+          description={`${s.mobile} · ${s.programName} · admitted at ${s.branchName} on ${formatDhakaDateTime(s.enrolledAt)}`}
+        />
+      </Stack>
 
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <AmountCard label="Payable" value={s.totalPayable} />
-        <AmountCard label="Paid" value={s.totalPaid} />
-        <AmountCard label="Due" value={s.due} color={s.due > 0 ? 'red' : 'green'} />
-      </SimpleGrid>
+      <AmountStrip
+        amounts={[
+          { label: 'Payable', value: s.totalPayable },
+          { label: 'Paid', value: s.totalPaid, color: 'var(--paid-ink)' },
+          { label: 'Due', value: s.due, color: s.due > 0 ? 'var(--due-ink)' : 'var(--paid-ink)' },
+        ]}
+      />
 
       <Grid>
         <Grid.Col span={{ base: 12, md: 7 }}>
-          <Card withBorder>
+          <Panel title="Courses">
             <StudentCourseTable student={s} />
-          </Card>
+          </Panel>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 5 }}>
           <PaymentForm key={s.id} student={s} />
         </Grid.Col>
       </Grid>
 
-      <PaymentTable payments={s.payments} />
+      <PaymentTable student={s} payments={s.payments} />
     </Stack>
   );
 }
