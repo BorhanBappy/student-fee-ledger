@@ -11,6 +11,8 @@ public static class ReportsModule
         branch.MapGet("/collections", GetDailyCollection.Handle);
         branch.MapGet("/dues", GetBranchDues.Handle);
 
+        app.MapGet("/collections", GetCollectionSummary.Handle).WithTags("Reports");
+
         return app;
     }
 }

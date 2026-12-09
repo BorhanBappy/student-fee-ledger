@@ -50,3 +50,24 @@ public sealed record DueReportResponse(
     long TotalPaid,
     long TotalDue,
     IReadOnlyList<ProgramDue> Programs);
+
+public sealed record BranchCollection(
+    Guid BranchId, string BranchName, string BranchCode, long Collected, long Reversed, long Net);
+
+/// <summary>One day, month or year of a collection summary. Key is YYYY-MM-DD, YYYY-MM or YYYY.</summary>
+public sealed record PeriodCollection(string Key, long Collected, long Reversed, long Net);
+
+/// <summary>
+/// The money of one branch, or of all branches, over a range of Dhaka days. The rules are those of the daily
+/// report: a payment counts on the day it was received, a reversal on the day it was made.
+/// </summary>
+public sealed record CollectionSummaryResponse(
+    DateOnly From,
+    DateOnly To,
+    Guid? BranchId,
+    long TotalCollected,
+    long TotalReversed,
+    long Net,
+    string PeriodUnit,
+    IReadOnlyList<BranchCollection> Branches,
+    IReadOnlyList<PeriodCollection> Periods);

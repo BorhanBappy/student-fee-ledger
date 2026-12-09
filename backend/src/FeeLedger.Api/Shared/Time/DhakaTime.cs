@@ -17,6 +17,13 @@ public static class DhakaTime
         return (start, start.AddDays(1));
     }
 
+    /// <summary>The start of the first Dhaka day and the end of the last one, both in UTC.</summary>
+    public static (DateTimeOffset Start, DateTimeOffset End) RangeInUtc(DateOnly from, DateOnly to) =>
+        (DayInUtc(from).Start, DayInUtc(to).End);
+
+    /// <summary>The Dhaka date of a moment in time.</summary>
+    public static DateOnly DayOf(DateTimeOffset moment) => DateOnly.FromDateTime(moment.ToOffset(Offset).DateTime);
+
     /// <summary>Reads a date in the form YYYY-MM-DD, or returns null.</summary>
     public static DateOnly? ParseDate(string? value) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
