@@ -102,7 +102,8 @@ public static partial class AdmitStudent
 
     private static string RequireMobile(string? value)
     {
-        var mobile = value?.Replace(" ", "").Replace("-", "") ?? "";
+        // Spaces, dashes and brackets are only formatting, so they are dropped before the check.
+        var mobile = value is null ? "" : Regex.Replace(value, @"[\s\-()]", "");
         if (!MobilePattern().IsMatch(mobile))
         {
             throw AppException.BadRequest("Enter a valid mobile number.");
