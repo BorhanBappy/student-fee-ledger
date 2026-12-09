@@ -1,0 +1,88 @@
+:root {
+  --serial: #c92a2a;
+  --due-ink: #8f4e00;
+  --due-tint: #fff0d1;
+  --paid-ink: #1b6b30;
+  --paid-tint: #e3f4e6;
+}
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-body: #fbfaf6;
+  --mantine-color-dimmed: #5c5f66;
+}
+
+.mantine-Card-root { background: #fff; }
+table { font-variant-numeric: tabular-nums; }
+::selection { background: #dbe1f4; }
+input, textarea { caret-color: #1f3a93; }
+
+.app-header { background: #1f3a93; border: 0; color: #fff; }
+.nav-link {
+  color: #dbe1f4;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nav-link:hover { background: #304aa6; color: #fff; }
+.nav-link.active { background: #fff; color: #1f3a93; }
+.nav-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.branch-missing input { border: 2px solid #ffcc4d; }
+
+/* The receipt book: red printed serial numbers and a perforated tear line. */
+.serial {
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--serial);
+}
+.perforated { border-top: 2px dashed #c9cbd6; padding-top: var(--mantine-spacing-md); }
+.stub { border: 2px dashed #8a9cdc; border-radius: 4px; padding: var(--mantine-spacing-md); }
+
+/* The printed receipt exists in the page only while printing, and it is the only thing that prints. */
+.print-root { display: none; }
+@media print {
+  body > *:not(.print-root) { display: none !important; }
+  .print-root { display: block; }
+  .receipt-sheet { max-width: 90mm; margin: 0 auto; color: #000; font-size: 12pt; }
+  .receipt-sheet h1 { font-size: 16pt; margin: 0; text-align: center; }
+  .receipt-title { text-align: center; margin: 2mm 0 5mm; border-bottom: 2px dashed #000; padding-bottom: 3mm; }
+  .receipt-sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 1.5mm 5mm; margin: 0 0 4mm; }
+  .receipt-sheet dt { color: #444; }
+  .receipt-sheet dd { margin: 0; text-align: right; }
+  .receipt-amount { display: flex; justify-content: space-between; align-items: baseline; font-size: 14pt; border-top: 2px dashed #000; border-bottom: 2px dashed #000; padding: 3mm 0; margin: 0 0 4mm; }
+  .receipt-amount strong { font-size: 18pt; }
+  .receipt-note { font-size: 9pt; color: #444; text-align: center; margin: 0; }
+}
+
+.balance {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+}
+.balance-due { background: var(--due-tint); color: var(--due-ink); }
+.balance-paid { background: var(--paid-tint); color: var(--paid-ink); }
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 8px 32px;
+  height: 100%;
+}
+.header-nav { display: flex; gap: 4px; order: 2; flex-basis: 100%; overflow-x: auto; }
+.header-branch { order: 1; margin-left: auto; }
+
+/* Same width as the Mantine "md" breakpoint. */
+@media (min-width: 62em) {
+  .header-nav { order: 0; flex-basis: auto; }
+}

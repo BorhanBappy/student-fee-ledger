@@ -1,5 +1,5 @@
 namespace FeeLedger.Api.Modules.Catalog.Features;
 
-public sealed record CourseResponse(long Id, string Name, long Fee);
+public sealed record CourseResponse(Guid Id, string Name, long Fee);
 
-public sealed record ProgramResponse(long Id, string Name, IReadOnlyList<CourseResponse> Courses);
+public sealed record ProgramResponse(Guid Id, string Name, IReadOnlyList<CourseResponse> Courses);

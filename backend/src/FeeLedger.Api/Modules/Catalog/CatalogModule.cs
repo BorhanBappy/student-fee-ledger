@@ -31,8 +31,9 @@ public static class CatalogModule
         var programs = app.MapGroup("/programs").WithTags("Programs");
         programs.MapPost("/", CreateProgram.Handle);
         programs.MapGet("/", GetPrograms.Handle);
+        programs.MapPost("/{programId:guid}/courses", AddCourse.Handle);
 
-        app.MapPatch("/courses/{courseId:long}", ChangeCourseFee.Handle).WithTags("Programs");
+        app.MapPatch("/courses/{courseId:guid}", ChangeCourseFee.Handle).WithTags("Programs");
 
         return app;
     }

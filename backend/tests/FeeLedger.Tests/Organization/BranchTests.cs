@@ -25,6 +25,49 @@ public sealed class BranchTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Matches("^[0-9]{3}$", branch.Code);
     }
 
+    private Task<HttpResponseMessage> CreateWithCode(string name, string code) =>
+        _client.PostAsJsonAsync("/branches", new { name, code });
+
+    [Fact]
+    public async Task A_given_code_is_used()
+    {
+        var response = await CreateWithCode("Rajshahi", "701");
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("701", (await response.Content.ReadFromJsonAsync<BranchResponse>())!.Code);
+    }
+
+    [Fact]
+    public async Task A_code_in_use_returns_409()
+    {
+        await CreateWithCode("Barisal", "702");
+
+        Assert.Equal(HttpStatusCode.Conflict, (await CreateWithCode("Rangpur", "702")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("12")]
+    [InlineData("1234")]
+    [InlineData("ABC")]
+    [InlineData("000")]
+    public async Task An_invalid_code_returns_400(string code)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, (await CreateWithCode($"Invalid {code}", code)).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_assigned_code_skips_one_that_is_already_taken()
+    {
+        var first = await (await Create("Comilla")).Content.ReadFromJsonAsync<BranchResponse>();
+        var taken = (int.Parse(first!.Code) + 1).ToString("000");
+        await CreateWithCode("Bogura", taken);
+
+        var second = await Create("Jessore");
+
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        Assert.NotEqual(taken, (await second.Content.ReadFromJsonAsync<BranchResponse>())!.Code);
+    }
+
     [Fact]
     public async Task Each_branch_gets_its_own_code()
     {
