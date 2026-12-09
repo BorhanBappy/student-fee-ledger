@@ -20,6 +20,11 @@ public sealed class Course : Entity
         Fee = fee;
     }
 
+    public Course(Guid programId, string name, long fee, int sortOrder) : this(name, fee, sortOrder)
+    {
+        ProgramId = programId;
+    }
+
     public Guid ProgramId { get; private set; }
 
     public string Name { get; private set; } = "";

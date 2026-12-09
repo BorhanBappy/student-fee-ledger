@@ -20,17 +20,14 @@ public static class CreateProgram
     {
         var name = RequireName(request.Name, TrainingProgram.NameMaxLength, "program");
 
-        if (request.Courses is not { Count: > 0 })
-        {
-            throw AppException.BadRequest("Add at least one course.");
-        }
-
-        if (request.Courses.Count > TrainingProgram.MaxCourses)
+        // Courses are optional here: a program can be created first and get its courses later.
+        var requested = request.Courses ?? [];
+        if (requested.Count > TrainingProgram.MaxCourses)
         {
             throw AppException.BadRequest($"A program cannot have more than {TrainingProgram.MaxCourses} courses.");
         }
 
-        var courses = request.Courses
+        var courses = requested
             .Select((c, index) => new Course(
                 RequireName(c?.Name, Course.NameMaxLength, "course"), FeeRules.Require(c?.Fee), index))
             .ToList();
@@ -55,7 +52,7 @@ public static class CreateProgram
         return Results.Created($"/programs/{program.Id}", response);
     }
 
-    private static string RequireName(string? value, int maxLength, string what)
+    internal static string RequireName(string? value, int maxLength, string what)
     {
         var name = value?.Trim();
         if (string.IsNullOrEmpty(name))
